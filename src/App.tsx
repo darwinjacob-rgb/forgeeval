@@ -1,60 +1,76 @@
-import React, { useState, useEffect } from 'react';
-import { LandingPage } from './components/LandingPage';
-import { AuthScreen } from './components/AuthScreen';
-import { AppShell } from './components/AppShell';
-import { DashboardView } from './components/DashboardView';
-import { ProblemsView } from './components/ProblemsView';
-import { CreateProblemView } from './components/CreateProblemView';
-import { SubmissionManagement } from './components/SubmissionManagement';
-import { SubmissionDetail } from './components/SubmissionDetail';
-import { AIAnalysisView } from './components/AIAnalysisView';
-import { RequirementMappingView } from './components/RequirementMappingView';
-import { CodeIntelligenceView } from './components/CodeIntelligenceView';
-import { SecurityAnalysisView } from './components/SecurityAnalysisView';
-import { RuntimeTestingView } from './components/RuntimeTestingView';
-import { FindingsCenter } from './components/FindingsCenter';
-import { JudgeWorkspace } from './components/JudgeWorkspace';
-import { ResultsView } from './components/ResultsView';
-import { LeaderboardView } from './components/LeaderboardView';
-import { SettingsView, ProfileView } from './components/SettingsView';
+import React, { useState, useEffect } from "react"
+import { LandingPage } from "./components/LandingPage"
+import CinematicIntro, { hasSeenIntro } from "./components/CinematicIntro"
+import { AuthScreen } from "./components/AuthScreen"
+import { AppShell } from "./components/AppShell"
+import { DashboardView } from "./components/DashboardView"
+import { ProblemsView } from "./components/ProblemsView"
+import { CreateProblemView } from "./components/CreateProblemView"
+import { SubmissionManagement } from "./components/SubmissionManagement"
+import { SubmissionDetail } from "./components/SubmissionDetail"
+import { AIAnalysisView } from "./components/AIAnalysisView"
+import { RequirementMappingView } from "./components/RequirementMappingView"
+import { CodeIntelligenceView } from "./components/CodeIntelligenceView"
+import { SecurityAnalysisView } from "./components/SecurityAnalysisView"
+import { RuntimeTestingView } from "./components/RuntimeTestingView"
+import { FindingsCenter } from "./components/FindingsCenter"
+import { JudgeWorkspace } from "./components/JudgeWorkspace"
+import { ResultsView } from "./components/ResultsView"
+import { LeaderboardView } from "./components/LeaderboardView"
+import { SettingsView, ProfileView } from "./components/SettingsView"
 
 // Participant Portal Views
-import { ParticipantShell } from './components/participant/ParticipantShell';
-import { ParticipantDashboard } from './components/participant/ParticipantDashboard';
-import { ParticipantHackathons } from './components/participant/ParticipantHackathons';
-import { ParticipantHackathonDetail } from './components/participant/ParticipantHackathonDetail';
-import { ParticipantProblemDetail } from './components/participant/ParticipantProblemDetail';
-import { ParticipantTeamView } from './components/participant/ParticipantTeamView';
-import { ParticipantSubmissionView } from './components/participant/ParticipantSubmissionView';
-import { ParticipantSubmissionDetail } from './components/participant/ParticipantSubmissionDetail';
-import { ParticipantResultsView } from './components/participant/ParticipantResultsView';
-import { ParticipantProfileView } from './components/participant/ParticipantProfileView';
+import { ParticipantShell } from "./components/participant/ParticipantShell"
+import { ParticipantDashboard } from "./components/participant/ParticipantDashboard"
+import { ParticipantHackathons } from "./components/participant/ParticipantHackathons"
+import { ParticipantHackathonDetail } from "./components/participant/ParticipantHackathonDetail"
+import { ParticipantProblemDetail } from "./components/participant/ParticipantProblemDetail"
+import { ParticipantTeamView } from "./components/participant/ParticipantTeamView"
+import { ParticipantSubmissionView } from "./components/participant/ParticipantSubmissionView"
+import { ParticipantSubmissionDetail } from "./components/participant/ParticipantSubmissionDetail"
+import { ParticipantResultsView } from "./components/participant/ParticipantResultsView"
+import { ParticipantProfileView } from "./components/participant/ParticipantProfileView"
 
-import { INITIAL_PROBLEMS, INITIAL_SUBMISSIONS, INITIAL_REQUIREMENTS, INITIAL_FINDINGS } from './mockData';
-import { Problem, Submission, Finding, RequirementItem, JudgeEvaluation } from './types';
-import { problemsApi, submissionsApi, authApi } from './services/api';
+import {
+  INITIAL_PROBLEMS,
+  INITIAL_SUBMISSIONS,
+  INITIAL_REQUIREMENTS,
+  INITIAL_FINDINGS,
+} from "./mockData"
+import {
+  Problem,
+  Submission,
+  Finding,
+  RequirementItem,
+  JudgeEvaluation,
+} from "./types"
+import { problemsApi, submissionsApi, authApi } from "./services/api"
 
 export default function App() {
   // Navigation State
-  const [currentView, setCurrentView] = useState<string>('landing');
-  const [navParams, setNavParams] = useState<any>({});
-  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(true);
+  const [currentView, setCurrentView] = useState<string>("landing")
+  const [showIntro, setShowIntro] = useState<boolean>(() => !hasSeenIntro())
+  const [navParams, setNavParams] = useState<any>({})
+  const [isAuthenticated, setIsAuthenticated] = useState<boolean>(true)
   const [currentUser, setCurrentUser] = useState<any>({
-    name: 'Elena Rostova',
-    email: 'dev@forgeeval.com',
-    role: 'PARTICIPANT',
-    avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150',
-  });
+    name: "Elena Rostova",
+    email: "dev@forgeeval.com",
+    role: "PARTICIPANT",
+    avatar:
+      "https://images.unsplash.com/photo-1534528741775-53994a69daeb?w=150",
+  })
 
   // Core Data States (Admin / V1)
-  const [problems, setProblems] = useState<Problem[]>(INITIAL_PROBLEMS);
-  const [submissions, setSubmissions] = useState<Submission[]>(INITIAL_SUBMISSIONS);
-  const [requirements, setRequirements] = useState<RequirementItem[]>(INITIAL_REQUIREMENTS);
-  const [findings, setFindings] = useState<Finding[]>(INITIAL_FINDINGS);
+  const [problems, setProblems] = useState<Problem[]>(INITIAL_PROBLEMS)
+  const [submissions, setSubmissions] =
+    useState<Submission[]>(INITIAL_SUBMISSIONS)
+  const [requirements, setRequirements] =
+    useState<RequirementItem[]>(INITIAL_REQUIREMENTS)
+  const [findings, setFindings] = useState<Finding[]>(INITIAL_FINDINGS)
 
   // Active selection
-  const [selectedSubId, setSelectedSubId] = useState<string>('sub-101');
-  const [selectedProbId, setSelectedProbId] = useState<string>('prob-01');
+  const [selectedSubId, setSelectedSubId] = useState<string>("sub-101")
+  const [selectedProbId, setSelectedProbId] = useState<string>("prob-01")
 
   // Load backend data and check auth session on mount
   useEffect(() => {
@@ -64,44 +80,48 @@ export default function App() {
           authApi.getMe().catch(() => null),
           problemsApi.getAll().catch(() => INITIAL_PROBLEMS),
           submissionsApi.getAll().catch(() => INITIAL_SUBMISSIONS),
-        ]);
+        ])
 
         if (meRes && meRes.user) {
-          setCurrentUser(meRes.user);
-          setIsAuthenticated(true);
+          setCurrentUser(meRes.user)
+          setIsAuthenticated(true)
         }
 
         if (fetchedProblems && fetchedProblems.length > 0) {
-          setProblems(fetchedProblems);
+          setProblems(fetchedProblems)
         }
         if (fetchedSubmissions && fetchedSubmissions.length > 0) {
-          setSubmissions(fetchedSubmissions);
+          setSubmissions(fetchedSubmissions)
         }
       } catch (err) {
-        console.log('Using initial mock dataset');
+        console.log("Using initial mock dataset")
       }
     }
-    loadBackendData();
-  }, []);
+    loadBackendData()
+  }, [])
 
-  const activeSubmission = submissions.find((s) => s.id === selectedSubId) || submissions[0];
-  const activeProblem = problems.find((p) => p.id === (activeSubmission?.problemId || selectedProbId)) || problems[0];
+  const activeSubmission =
+    submissions.find((s) => s.id === selectedSubId) || submissions[0]
+  const activeProblem =
+    problems.find(
+      (p) => p.id === (activeSubmission?.problemId || selectedProbId),
+    ) || problems[0]
 
   // Navigation Helper
   const handleNavigate = (view: string, params: any = {}) => {
-    setNavParams(params);
-    setCurrentView(view);
-  };
+    setNavParams(params)
+    setCurrentView(view)
+  }
 
   // Actions
   const handleSelectSubmission = (id: string) => {
-    setSelectedSubId(id);
-  };
+    setSelectedSubId(id)
+  }
 
   const handleCreateProblem = (newProb: Problem) => {
-    setProblems((prev) => [newProb, ...prev]);
-    setCurrentView('problems');
-  };
+    setProblems((prev) => [newProb, ...prev])
+    setCurrentView("problems")
+  }
 
   const handleSaveEvaluation = (evaluation: JudgeEvaluation) => {
     setSubmissions((prev) =>
@@ -117,84 +137,90 @@ export default function App() {
               documentation: evaluation.scores.documentation,
               uiUx: evaluation.scores.uiUx,
             },
-            status: 'ANALYZED',
-          };
+            status: "ANALYZED",
+          }
         }
-        return s;
-      })
-    );
-  };
+        return s
+      }),
+    )
+  }
 
   const handleTriggerAnalyze = (probId: string) => {
-    setSelectedProbId(probId);
-    setCurrentView('analysis');
-  };
+    setSelectedProbId(probId)
+    setCurrentView("analysis")
+  }
 
   // 1. Landing Page
-  if (currentView === 'landing') {
+  if (currentView === "landing") {
     return (
-      <LandingPage
-        onNavigate={(view) => handleNavigate(view)}
-        onOpenAnalysis={(subId) => {
-          if (subId) setSelectedSubId(subId);
-          handleNavigate('analysis');
-        }}
-      />
-    );
+      <>
+        {showIntro && <CinematicIntro onComplete={() => setShowIntro(false)} />}
+        <LandingPage
+          onNavigate={(view) => handleNavigate(view)}
+          onOpenAnalysis={(subId) => {
+            if (subId) setSelectedSubId(subId)
+            handleNavigate("analysis")
+          }}
+        />
+      </>
+    )
   }
 
   // 2. Authentication
-  if (currentView === 'login' || currentView === 'register') {
+  if (currentView === "login" || currentView === "register") {
     return (
       <AuthScreen
         mode={currentView}
         onNavigate={(view) => handleNavigate(view)}
         onSuccess={(user) => {
-          setIsAuthenticated(true);
-          if (user) setCurrentUser(user);
-          if (user?.role === 'PARTICIPANT') {
-            handleNavigate('participant-dashboard');
-          } else if (user?.role === 'JUDGE') {
-            handleNavigate('judge-workspace');
-          } else if (user?.role === 'ADMIN' || user?.role === 'ORGANIZER') {
-            handleNavigate('dashboard');
+          setIsAuthenticated(true)
+          if (user) setCurrentUser(user)
+          if (user?.role === "PARTICIPANT") {
+            handleNavigate("participant-dashboard")
+          } else if (user?.role === "JUDGE") {
+            handleNavigate("judge-workspace")
+          } else if (user?.role === "ADMIN" || user?.role === "ORGANIZER") {
+            handleNavigate("dashboard")
           } else {
-            handleNavigate('dashboard');
+            handleNavigate("dashboard")
           }
         }}
       />
-    );
+    )
   }
 
   // 3. Participant Portal Views
-  if (currentView.startsWith('participant-')) {
+  if (currentView.startsWith("participant-")) {
     return (
       <ParticipantShell
         currentView={currentView}
         onNavigate={handleNavigate}
         onLogout={() => {
-          authApi.logout().catch(() => {});
-          setIsAuthenticated(false);
-          handleNavigate('landing');
+          authApi.logout().catch(() => {})
+          setIsAuthenticated(false)
+          handleNavigate("landing")
         }}
         currentUser={currentUser}
       >
-        {currentView === 'participant-dashboard' && (
-          <ParticipantDashboard onNavigate={handleNavigate} currentUser={currentUser} />
+        {currentView === "participant-dashboard" && (
+          <ParticipantDashboard
+            onNavigate={handleNavigate}
+            currentUser={currentUser}
+          />
         )}
 
-        {currentView === 'participant-hackathons' && (
+        {currentView === "participant-hackathons" && (
           <ParticipantHackathons onNavigate={handleNavigate} />
         )}
 
-        {currentView === 'participant-hackathon-detail' && (
+        {currentView === "participant-hackathon-detail" && (
           <ParticipantHackathonDetail
             hackathonId={navParams?.id}
             onNavigate={handleNavigate}
           />
         )}
 
-        {currentView === 'participant-problem-detail' && (
+        {currentView === "participant-problem-detail" && (
           <ParticipantProblemDetail
             problemId={navParams?.id}
             hackathonId={navParams?.hackathonId}
@@ -202,11 +228,11 @@ export default function App() {
           />
         )}
 
-        {currentView === 'participant-team' && (
+        {currentView === "participant-team" && (
           <ParticipantTeamView onNavigate={handleNavigate} />
         )}
 
-        {currentView === 'participant-submission' && (
+        {currentView === "participant-submission" && (
           <ParticipantSubmissionView
             initialProblemId={navParams?.problemId}
             initialHackathonId={navParams?.hackathonId}
@@ -215,22 +241,22 @@ export default function App() {
           />
         )}
 
-        {currentView === 'participant-submission-detail' && (
+        {currentView === "participant-submission-detail" && (
           <ParticipantSubmissionDetail
             submissionId={navParams?.id}
             onNavigate={handleNavigate}
           />
         )}
 
-        {currentView === 'participant-results' && (
+        {currentView === "participant-results" && (
           <ParticipantResultsView onNavigate={handleNavigate} />
         )}
 
-        {currentView === 'participant-profile' && (
+        {currentView === "participant-profile" && (
           <ParticipantProfileView onNavigate={handleNavigate} />
         )}
       </ParticipantShell>
-    );
+    )
   }
 
   // 4. Admin & Judge Views (AppShell) - V1 PRESERVED 100%
@@ -239,13 +265,13 @@ export default function App() {
       currentView={currentView}
       onNavigate={(view) => handleNavigate(view)}
       onLogout={() => {
-        authApi.logout().catch(() => {});
-        setIsAuthenticated(false);
-        handleNavigate('landing');
+        authApi.logout().catch(() => {})
+        setIsAuthenticated(false)
+        handleNavigate("landing")
       }}
       activeSubmissionName={activeSubmission.team}
     >
-      {currentView === 'dashboard' && (
+      {currentView === "dashboard" && (
         <DashboardView
           problems={problems}
           submissions={submissions}
@@ -255,7 +281,7 @@ export default function App() {
         />
       )}
 
-      {currentView === 'problems' && (
+      {currentView === "problems" && (
         <ProblemsView
           problems={problems}
           onSelectProblem={(prob) => setSelectedProbId(prob.id)}
@@ -264,36 +290,36 @@ export default function App() {
         />
       )}
 
-      {currentView === 'create-problem' && (
+      {currentView === "create-problem" && (
         <CreateProblemView
-          onCancel={() => handleNavigate('problems')}
+          onCancel={() => handleNavigate("problems")}
           onCreate={handleCreateProblem}
         />
       )}
 
-      {currentView === 'submissions' && (
+      {currentView === "submissions" && (
         <SubmissionManagement
           submissions={submissions}
           problems={problems}
           onSelectSubmission={handleSelectSubmission}
           onNavigate={(view) => handleNavigate(view)}
-          onRunBatchAnalysis={() => handleNavigate('analysis')}
+          onRunBatchAnalysis={() => handleNavigate("analysis")}
         />
       )}
 
-      {currentView === 'submission-detail' && (
+      {currentView === "submission-detail" && (
         <SubmissionDetail
           submission={activeSubmission}
           problem={activeProblem}
           onNavigate={(view) => handleNavigate(view)}
           onRunAnalysis={(id) => {
-            setSelectedSubId(id);
-            handleNavigate('analysis');
+            setSelectedSubId(id)
+            handleNavigate("analysis")
           }}
         />
       )}
 
-      {currentView === 'analysis' && (
+      {currentView === "analysis" && (
         <AIAnalysisView
           submission={activeSubmission}
           requirements={requirements}
@@ -302,7 +328,7 @@ export default function App() {
         />
       )}
 
-      {currentView === 'requirements' && (
+      {currentView === "requirements" && (
         <RequirementMappingView
           requirements={requirements}
           submission={activeSubmission}
@@ -310,14 +336,14 @@ export default function App() {
         />
       )}
 
-      {currentView === 'code-intel' && (
+      {currentView === "code-intel" && (
         <CodeIntelligenceView
           submission={activeSubmission}
           onNavigate={(view) => handleNavigate(view)}
         />
       )}
 
-      {currentView === 'security' && (
+      {currentView === "security" && (
         <SecurityAnalysisView
           findings={findings}
           submission={activeSubmission}
@@ -325,14 +351,14 @@ export default function App() {
         />
       )}
 
-      {currentView === 'runtime' && (
+      {currentView === "runtime" && (
         <RuntimeTestingView
           submission={activeSubmission}
           onNavigate={(view) => handleNavigate(view)}
         />
       )}
 
-      {currentView === 'findings' && (
+      {currentView === "findings" && (
         <FindingsCenter
           findings={findings}
           submissions={submissions}
@@ -342,7 +368,7 @@ export default function App() {
         />
       )}
 
-      {currentView === 'judge-workspace' && (
+      {currentView === "judge-workspace" && (
         <JudgeWorkspace
           submission={activeSubmission}
           requirements={requirements}
@@ -351,7 +377,7 @@ export default function App() {
         />
       )}
 
-      {currentView === 'results' && (
+      {currentView === "results" && (
         <ResultsView
           submissions={submissions}
           problems={problems}
@@ -360,7 +386,7 @@ export default function App() {
         />
       )}
 
-      {currentView === 'leaderboard' && (
+      {currentView === "leaderboard" && (
         <LeaderboardView
           submissions={submissions}
           problems={problems}
@@ -369,13 +395,13 @@ export default function App() {
         />
       )}
 
-      {currentView === 'settings' && (
+      {currentView === "settings" && (
         <SettingsView onNavigate={(view) => handleNavigate(view)} />
       )}
 
-      {currentView === 'profile' && (
+      {currentView === "profile" && (
         <ProfileView onNavigate={(view) => handleNavigate(view)} />
       )}
     </AppShell>
-  );
+  )
 }
