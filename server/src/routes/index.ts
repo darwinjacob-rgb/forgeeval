@@ -8,6 +8,7 @@ import leaderboardRoutes from "./leaderboard.routes.ts";
 import hackathonRoutes from "./hackathon.routes.ts";
 import teamRoutes from "./team.routes.ts";
 import participantRoutes from "./participant.routes.ts";
+import assignmentRoutes from "./assignment.routes.ts";
 
 const router = Router();
 
@@ -24,5 +25,6 @@ router.use("/leaderboard", leaderboardRoutes);
 router.use("/hackathons", hackathonRoutes);
 router.use("/teams", teamRoutes);
 router.use("/participant", participantRoutes);
+router.use("/assignments", assignmentRoutes);
 
 export default router;

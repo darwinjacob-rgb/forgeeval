@@ -15,6 +15,8 @@ import { SecurityAnalysisView } from "./components/SecurityAnalysisView"
 import { RuntimeTestingView } from "./components/RuntimeTestingView"
 import { FindingsCenter } from "./components/FindingsCenter"
 import { JudgeWorkspace } from "./components/JudgeWorkspace"
+import { JudgeAssignmentManagement } from "./components/JudgeAssignmentManagement"
+import { JudgePortalView } from "./components/JudgePortalView"
 import { ResultsView } from "./components/ResultsView"
 import { LeaderboardView } from "./components/LeaderboardView"
 import { SettingsView, ProfileView } from "./components/SettingsView"
@@ -178,7 +180,7 @@ export default function App() {
           if (user?.role === "PARTICIPANT") {
             handleNavigate("participant-dashboard")
           } else if (user?.role === "JUDGE") {
-            handleNavigate("judge-workspace")
+            handleNavigate("judge-portal")
           } else if (user?.role === "ADMIN" || user?.role === "ORGANIZER") {
             handleNavigate("dashboard")
           } else {
@@ -270,6 +272,7 @@ export default function App() {
         handleNavigate("landing")
       }}
       activeSubmissionName={activeSubmission.team}
+      userRole={currentUser?.role}
     >
       {currentView === "dashboard" && (
         <DashboardView
@@ -364,6 +367,17 @@ export default function App() {
           submissions={submissions}
           problems={problems}
           onSelectSubmission={handleSelectSubmission}
+          onNavigate={(view) => handleNavigate(view)}
+        />
+      )}
+
+      {currentView === "judge-assignments" && (
+        <JudgeAssignmentManagement onNavigate={(view) => handleNavigate(view)} />
+      )}
+
+      {currentView === "judge-portal" && (
+        <JudgePortalView
+          currentUser={currentUser}
           onNavigate={(view) => handleNavigate(view)}
         />
       )}

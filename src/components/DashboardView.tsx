@@ -54,6 +54,9 @@ export const DashboardView: React.FC<DashboardViewProps> = ({
           <Button variant="secondary" size="sm" onClick={() => onNavigate('create-problem')}>
             + NEW PROBLEM SPEC
           </Button>
+          <Button variant="secondary" size="sm" onClick={() => onNavigate('judge-assignments')}>
+            JUDGE ASSIGNMENTS
+          </Button>
           <Button variant="primary" size="sm" onClick={() => onNavigate('judge-workspace')}>
             ENTER JUDGE SUITE
           </Button>

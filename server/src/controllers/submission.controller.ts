@@ -3,6 +3,7 @@ import prisma from "../config/database.ts";
 import { sendSuccess, AppError } from "../utils/response.ts";
 import { createSubmissionSchema } from "../validators/index.ts";
 import { GitHubIngestionService } from "../services/githubIngestion.service.ts";
+import { assertJudgeAssignedToProblem } from "../services/assignment.service.ts";
 
 /**
  * Get all submissions with filtering, sorting, and pagination
@@ -22,6 +23,15 @@ export async function getSubmissions(req: Request, res: Response) {
     where.team = {
       members: {
         some: { userId: req.user.id },
+      },
+    };
+  }
+
+  // Judge role restriction: only submissions for assigned problem statements
+  if (req.user?.role === "JUDGE") {
+    where.problem = {
+      judgeAssignments: {
+        some: { judgeUserId: req.user.id },
       },
     };
   }
@@ -83,6 +93,11 @@ export async function getSubmissionById(req: Request, res: Response) {
     if (!isMember) {
       throw new AppError("Access denied: You do not have permission to view another team's submission.", 403);
     }
+  }
+
+  // Judge authorization: verify judge is assigned to this submission's problem statement
+  if (req.user?.role === "JUDGE") {
+    await assertJudgeAssignedToProblem(req.user.id, req.user.role, submission.problemId);
   }
 
   return sendSuccess(res, { submission });

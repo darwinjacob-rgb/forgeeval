@@ -29,6 +29,7 @@ interface AppShellProps {
   onLogout: () => void;
   children: React.ReactNode;
   activeSubmissionName?: string;
+  userRole?: string;
 }
 
 export const AppShell: React.FC<AppShellProps> = ({
@@ -36,27 +37,39 @@ export const AppShell: React.FC<AppShellProps> = ({
   onNavigate,
   onLogout,
   children,
-  activeSubmissionName = 'Aetheris Protocol Labs'
+  activeSubmissionName = 'Aetheris Protocol Labs',
+  userRole = 'ADMIN'
 }) => {
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState('');
 
-  const navItems = [
-    { id: 'dashboard', label: 'Command Center', icon: <LayoutDashboard className="w-4 h-4" /> },
-    { id: 'problems', label: 'Problem Statements', icon: <FileText className="w-4 h-4" /> },
-    { id: 'submissions', label: 'Submissions', icon: <FolderGit2 className="w-4 h-4" />, count: '5' },
-    { id: 'analysis', label: 'AI Analysis', icon: <Cpu className="w-4 h-4" /> },
-    { id: 'requirements', label: 'Requirement Trace', icon: <SearchCode className="w-4 h-4" /> },
-    { id: 'code-intel', label: 'Code Intelligence', icon: <Terminal className="w-4 h-4" /> },
-    { id: 'security', label: 'Security Analysis', icon: <Shield className="w-4 h-4" />, count: '2 Crit' },
-    { id: 'runtime', label: 'Runtime Sandbox', icon: <Layers className="w-4 h-4" /> },
-    { id: 'findings', label: 'Findings Center', icon: <AlertTriangle className="w-4 h-4" /> },
-    { id: 'judge-workspace', label: 'Judge Workspace', icon: <Award className="w-4 h-4" /> },
-    { id: 'results', label: 'Results & Summary', icon: <BarChart3 className="w-4 h-4" /> },
-    { id: 'leaderboard', label: 'Leaderboard', icon: <Award className="w-4 h-4" /> },
-    { id: 'settings', label: 'Settings', icon: <Sliders className="w-4 h-4" /> },
-    { id: 'profile', label: 'Admin Profile', icon: <UserCheck className="w-4 h-4" /> }
-  ];
+  const isJudgeOnly = userRole === 'JUDGE';
+
+  const navItems = isJudgeOnly
+    ? [
+        { id: 'judge-portal', label: 'My Assigned Tracks', icon: <Award className="w-4 h-4" /> },
+        { id: 'results', label: 'Results & Summary', icon: <BarChart3 className="w-4 h-4" /> },
+        { id: 'leaderboard', label: 'Leaderboard', icon: <Award className="w-4 h-4" /> },
+        { id: 'profile', label: 'Judge Profile', icon: <UserCheck className="w-4 h-4" /> }
+      ]
+    : [
+        { id: 'dashboard', label: 'Command Center', icon: <LayoutDashboard className="w-4 h-4" /> },
+        { id: 'problems', label: 'Problem Statements', icon: <FileText className="w-4 h-4" /> },
+        { id: 'judge-assignments', label: 'Judge Assignments', icon: <UserCheck className="w-4 h-4" /> },
+        { id: 'submissions', label: 'Submissions', icon: <FolderGit2 className="w-4 h-4" />, count: '5' },
+        { id: 'analysis', label: 'AI Analysis', icon: <Cpu className="w-4 h-4" /> },
+        { id: 'requirements', label: 'Requirement Trace', icon: <SearchCode className="w-4 h-4" /> },
+        { id: 'code-intel', label: 'Code Intelligence', icon: <Terminal className="w-4 h-4" /> },
+        { id: 'security', label: 'Security Analysis', icon: <Shield className="w-4 h-4" />, count: '2 Crit' },
+        { id: 'runtime', label: 'Runtime Sandbox', icon: <Layers className="w-4 h-4" /> },
+        { id: 'findings', label: 'Findings Center', icon: <AlertTriangle className="w-4 h-4" /> },
+        { id: 'judge-portal', label: 'Judge Portal', icon: <Award className="w-4 h-4" /> },
+        { id: 'judge-workspace', label: 'Judge Workspace', icon: <Award className="w-4 h-4" /> },
+        { id: 'results', label: 'Results & Summary', icon: <BarChart3 className="w-4 h-4" /> },
+        { id: 'leaderboard', label: 'Leaderboard', icon: <Award className="w-4 h-4" /> },
+        { id: 'settings', label: 'Settings', icon: <Sliders className="w-4 h-4" /> },
+        { id: 'profile', label: 'Admin Profile', icon: <UserCheck className="w-4 h-4" /> }
+      ];
 
   return (
     <div className="min-h-screen bg-[#08090B] text-[#F5F5F2] flex flex-col md:flex-row relative">

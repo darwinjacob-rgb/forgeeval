@@ -172,12 +172,15 @@ model User {
   createdAt    DateTime @default(now())
   updatedAt    DateTime @updatedAt
 
-  teamMembers      TeamMember[]
-  judgeAssignments Judge[]
-  judgeScores      JudgeScore[]
-  activityLogs     ActivityLog[]
-  hackathonsJoined HackathonParticipant[]
-  feedbacks        Feedback[]
+  teamMembers           TeamMember[]
+  judgeAssignments      Judge[]
+  judgeScores           JudgeScore[]
+  activityLogs          ActivityLog[]
+  hackathonsJoined      HackathonParticipant[]
+  feedbacks             Feedback[]
+  problemAssignments    ProblemJudgeAssignment[] @relation("JudgeProblemAssignments")
+  evaluationSessions    EvaluationSession[]      @relation("JudgeEvaluationSessions")
+  judgeEvaluations      JudgeEvaluation[]        @relation("JudgeEvaluations")
 
   @@index([email])
   @@index([role])
@@ -198,10 +201,11 @@ model Hackathon {
   createdAt            DateTime        @default(now())
   updatedAt            DateTime        @updatedAt
 
-  teams        Team[]
-  judges       Judge[]
-  problems     HackathonProblem[]
-  participants HackathonParticipant[]
+  teams              Team[]
+  judges             Judge[]
+  problems           HackathonProblem[]
+  participants       HackathonParticipant[]
+  problemAssignments ProblemJudgeAssignment[]
 
   @@index([status])
 }
@@ -254,9 +258,12 @@ model Problem {
   createdAt               DateTime              @default(now())
   updatedAt               DateTime              @updatedAt
 
-  submissions  Submission[]
-  requirements Requirement[]
-  hackathons   HackathonProblem[]
+  submissions        Submission[]
+  requirements       Requirement[]
+  hackathons         HackathonProblem[]
+  judgeAssignments   ProblemJudgeAssignment[]
+  evaluationSessions EvaluationSession[]
+  judgeEvaluations   JudgeEvaluation[]
 
   @@index([category])
   @@index([difficulty])
@@ -355,6 +362,8 @@ model Submission {
   similarityResultsA SimilarityResult[]     @relation("SimilarityA")
   similarityResultsB SimilarityResult[]     @relation("SimilarityB")
   feedback           Feedback?
+  evaluationSessions EvaluationSession[]
+  judgeEvaluations   JudgeEvaluation[]
 
   @@index([teamId])
   @@index([problemId])
@@ -679,4 +688,128 @@ model ActivityLog {
   @@index([userId])
   @@index([createdAt])
   @@index([entity])
+}
+
+// ── Feature Upgrade: Problem-Specific Judge Assignment & AI Evaluation Sessions ──
+
+enum AssignmentStatus {
+  ASSIGNED
+  IN_PROGRESS
+  COMPLETED
+}
+
+enum EvaluationSessionStatus {
+  INITIALIZING
+  INSPECTING
+  VERIFYING
+  ANALYZING
+  SYNTHESIZING
+  COMPLETED
+  FAILED
+}
+
+enum RequirementEvalStatus {
+  FULFILLED
+  PARTIALLY_FULFILLED
+  NOT_FULFILLED
+  UNABLE_TO_VERIFY
+}
+
+enum JudgeEvalStatus {
+  DRAFT
+  SUBMITTED
+  REOPENED
+}
+
+model ProblemJudgeAssignment {
+  id          String           @id @default(cuid())
+  hackathonId String
+  problemId   String
+  judgeUserId String
+  status      AssignmentStatus @default(ASSIGNED)
+  assignedBy  String?
+  assignedAt  DateTime         @default(now())
+  updatedAt   DateTime         @updatedAt
+
+  hackathon Hackathon @relation(fields: [hackathonId], references: [id], onDelete: Cascade)
+  problem   Problem   @relation(fields: [problemId], references: [id], onDelete: Cascade)
+  judge     User      @relation("JudgeProblemAssignments", fields: [judgeUserId], references: [id], onDelete: Cascade)
+
+  @@unique([hackathonId, problemId])
+  @@index([judgeUserId])
+  @@index([hackathonId])
+  @@index([problemId])
+}
+
+model EvaluationSession {
+  id           String                  @id @default(cuid())
+  submissionId String
+  problemId    String
+  judgeUserId  String?
+  status       EvaluationSessionStatus @default(INITIALIZING)
+  isSimulated  Boolean                 @default(false)
+  currentStage Int                     @default(1)
+  progress     Int                     @default(0)
+  errorMessage String?
+  reportData   Json?
+  startedAt    DateTime                @default(now())
+  completedAt  DateTime?
+  updatedAt    DateTime                @updatedAt
+
+  submission             Submission              @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  problem                Problem                 @relation(fields: [problemId], references: [id], onDelete: Cascade)
+  judge                  User?                   @relation("JudgeEvaluationSessions", fields: [judgeUserId], references: [id], onDelete: SetNull)
+  requirementEvaluations RequirementEvaluation[]
+
+  @@index([submissionId])
+  @@index([problemId])
+  @@index([judgeUserId])
+  @@index([status])
+}
+
+model RequirementEvaluation {
+  id              String                @id @default(cuid())
+  sessionId       String
+  submissionId    String
+  requirementId   String?
+  requirementName String
+  status          RequirementEvalStatus @default(UNABLE_TO_VERIFY)
+  evidence        String?
+  fileReferences  String[]              @default([])
+  explanation     String?
+  confidence      Float?
+  createdAt       DateTime              @default(now())
+
+  session EvaluationSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+
+  @@index([sessionId])
+  @@index([submissionId])
+}
+
+model JudgeEvaluation {
+  id              String          @id @default(cuid())
+  submissionId    String
+  problemId       String
+  hackathonId     String?
+  judgeUserId     String
+  sessionId       String?
+  status          JudgeEvalStatus @default(DRAFT)
+  criteriaScores  Json
+  weightedTotal   Float
+  overallComments String?
+  submittedAt     DateTime?
+  reopenedAt      DateTime?
+  reopenedBy      String?
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  submission Submission @relation(fields: [submissionId], references: [id], onDelete: Cascade)
+  problem    Problem    @relation(fields: [problemId], references: [id], onDelete: Cascade)
+  judge      User       @relation("JudgeEvaluations", fields: [judgeUserId], references: [id], onDelete: Cascade)
+
+  @@unique([submissionId, judgeUserId])
+  @@index([submissionId])
+  @@index([problemId])
+  @@index([judgeUserId])
+  @@index([status])
 }

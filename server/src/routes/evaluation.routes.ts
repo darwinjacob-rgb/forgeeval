@@ -15,13 +15,23 @@ import {
   getSecurityReport,
   getRuntimeReport,
 } from "../controllers/evaluation.controller.ts";
-import { requireAuth } from "../middleware/auth.ts";
+import { requireAuth, requireRole } from "../middleware/auth.ts";
+import {
+  startEvaluationSession,
+  getEvaluationSession,
+  getLatestEvaluationSession,
+} from "../controllers/evaluationSession.controller.ts";
 
 const router = Router();
 
 // Phase 3 Scoring Weight Configuration
 router.get("/scoring-config", getScoringConfig);
 router.post("/scoring-config", requireAuth, updateScoringConfig);
+
+// Tracked 15-Second Cinematic AI Evaluation Sessions (Role & Assignment Protected)
+router.post("/:id/session/start", requireAuth, requireRole(["JUDGE", "ADMIN", "ORGANIZER"]), startEvaluationSession);
+router.get("/session/:sessionId", requireAuth, requireRole(["JUDGE", "ADMIN", "ORGANIZER"]), getEvaluationSession);
+router.get("/:id/sessions/latest", requireAuth, requireRole(["JUDGE", "ADMIN", "ORGANIZER"]), getLatestEvaluationSession);
 
 // Phase 2 Pipeline Endpoints
 router.post("/:id/evaluate", triggerEvaluation);

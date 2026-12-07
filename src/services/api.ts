@@ -639,6 +639,121 @@ export const judgeApi = {
       }),
     });
   },
+
+  getMyProblems: async (judgeUserId?: string) => {
+    const q = judgeUserId ? `?judgeUserId=${encodeURIComponent(judgeUserId)}` : '';
+    return apiFetch<{
+      metrics: {
+        assignedProblemsCount: number;
+        totalAssignedSubmissions: number;
+        pendingEvaluations: number;
+        completedEvaluations: number;
+      };
+      assignedProblems: any[];
+    }>(`/judge/my-problems${q}`);
+  },
+
+  getProblemSubmissions: async (problemId: string) => {
+    return apiFetch<{ problem: any; submissions: any[] }>(
+      `/judge/problems/${encodeURIComponent(problemId)}/submissions`
+    );
+  },
+
+  getEvaluationForm: async (submissionId: string) => {
+    return apiFetch<{
+      submission: any;
+      criteria: Array<{ key: string; criterion: string; weight: number; maxScore: number }>;
+      judgeEvaluation: any;
+      latestSession: any;
+    }>(`/judge/evaluations/${encodeURIComponent(submissionId)}`);
+  },
+
+  saveEvaluationForm: async (
+    submissionId: string,
+    payload: {
+      action: 'DRAFT' | 'SUBMIT';
+      sessionId?: string;
+      criteriaScores: Array<{
+        key: string;
+        criterion: string;
+        weight: number;
+        maxScore: number;
+        score: number;
+        comment?: string;
+        aiObservation?: string;
+      }>;
+      overallComments?: string;
+    }
+  ) => {
+    return apiFetch<{ evaluation: any }>(
+      `/judge/evaluations/${encodeURIComponent(submissionId)}`,
+      {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      }
+    );
+  },
+
+  reopenEvaluation: async (evaluationId: string) => {
+    return apiFetch<{ evaluation: any }>(
+      `/judge/evaluations/${encodeURIComponent(evaluationId)}/reopen`,
+      { method: 'POST' }
+    );
+  },
+};
+
+// ====================================================
+// JUDGE ASSIGNMENT MANAGEMENT API (ORGANIZER / ADMIN)
+// ====================================================
+export const assignmentsApi = {
+  getOverview: async (hackathonId?: string) => {
+    const q = hackathonId ? `?hackathonId=${encodeURIComponent(hackathonId)}` : '';
+    return apiFetch<{
+      hackathons: any[];
+      selectedHackathonId: string | null;
+      judges: any[];
+      problems: any[];
+    }>(`/assignments/overview${q}`);
+  },
+
+  assignJudge: async (hackathonId: string | null, problemId: string, judgeUserId: string) => {
+    return apiFetch<{ assignment: any }>('/assignments', {
+      method: 'POST',
+      body: JSON.stringify({ hackathonId, problemId, judgeUserId }),
+    });
+  },
+
+  removeAssignment: async (problemId: string, hackathonId?: string | null) => {
+    const q = hackathonId ? `?hackathonId=${encodeURIComponent(hackathonId)}` : '';
+    return apiFetch<{ removedCount: number }>(
+      `/assignments/${encodeURIComponent(problemId)}${q}`,
+      { method: 'DELETE' }
+    );
+  },
+};
+
+// ====================================================
+// TRACKED 15-SECOND AI EVALUATION SESSION API
+// ====================================================
+export const evaluationSessionApi = {
+  startSession: async (submissionId: string) => {
+    return apiFetch<{ session: any }>(
+      `/evaluations/${encodeURIComponent(submissionId)}/session/start`,
+      { method: 'POST' }
+    );
+  },
+
+  getSession: async (sessionId: string) => {
+    return apiFetch<{ session: any }>(
+      `/evaluations/session/${encodeURIComponent(sessionId)}`
+    );
+  },
+
+  getLatestSession: async (submissionId: string) => {
+    return apiFetch<{ session: any }>(
+      `/evaluations/${encodeURIComponent(submissionId)}/sessions/latest`
+    );
+  },
 };
 
 // ====================================================
